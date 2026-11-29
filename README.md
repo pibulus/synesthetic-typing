@@ -12,6 +12,8 @@
 
 *No install, no clone. Just type and watch the rainbows.*
 
+![JuicyTyping interactive typing effects playground](screenshots/hero.png)
+
 ## ✨ Features
 
 - 🎨 **10+ Beautiful Themes** - From brutal rainbow to pastel dreams
