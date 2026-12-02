@@ -1,0 +1,1830 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="peach" data-sky="golden" data-surface="glass">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DaySay · Lush Focus Lab (Synesthetic Typing Engine v3)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+<style>
+/* ==========================================================================
+   DAYSAY LUSH FOCUS LAB — Soft Neo Toybrut + Living Glassmorphism
+   ========================================================================== */
+:root {
+  --ds-bg: #fffef7;
+  --ds-card: #fbf1e4;
+  --ds-ink: #1e1714;
+  --ds-ink-soft: #534842;
+  --ds-primary: #f6a785;
+  --ds-primary-rgb: 246, 167, 133;
+  --ds-accent: #f59e4b;
+  --ds-accent-rgb: 245, 158, 75;
+  --ds-accent-ink: #9a4a06;
+
+  /* Reactive atmosphere variables driven by AtmosphereBridge */
+  --typing-flow: 0;
+  --typing-pulse: 0;
+  --typing-hue: 0deg;
+
+  /* Sky phase colors (default: golden) */
+  --sky-a: rgba(246, 162, 114, 0.44);
+  --sky-b: rgba(248, 192, 112, 0.40);
+  --sky-c: rgba(236, 160, 178, 0.30);
+  --sky-d: rgba(196, 168, 224, 0.22);
+
+  /* Surface glass controls */
+  --stage-alpha: 0.74;
+  --stage-blur: 24px;
+}
+
+/* ── 5 DaySay Vibes ──────────────────────────────────────────────────── */
+html[data-theme="peach"] {
+  --ds-primary: #f6a785; --ds-primary-rgb: 246, 167, 133;
+  --ds-accent: #f59e4b;  --ds-accent-rgb: 245, 158, 75;
+  --ds-accent-ink: #9a4a06;
+}
+html[data-theme="mint"] {
+  --ds-primary: #57c9a6; --ds-primary-rgb: 87, 201, 166;
+  --ds-accent: #3bb6a0;  --ds-accent-rgb: 59, 182, 160;
+  --ds-accent-ink: #0f6b58;
+}
+html[data-theme="bubblegum"] {
+  --ds-primary: #ff8fca; --ds-primary-rgb: 255, 143, 202;
+  --ds-accent: #ff6aa8;  --ds-accent-rgb: 255, 106, 168;
+  --ds-accent-ink: #9e1d58;
+}
+html[data-theme="lavender"] {
+  --ds-primary: #b49ae6; --ds-primary-rgb: 180, 154, 230;
+  --ds-accent: #9b7ad8;  --ds-accent-rgb: 155, 122, 216;
+  --ds-accent-ink: #5c3d99;
+}
+html[data-theme="gilded"] {
+  --ds-primary: #e6b54c; --ds-primary-rgb: 230, 181, 76;
+  --ds-accent: #d9982f;  --ds-accent-rgb: 217, 152, 47;
+  --ds-accent-ink: #825305;
+}
+
+/* ── 5 Living Sky Phases (Minuk horizon shades) ──────────────────────── */
+html[data-sky="dawn"] {
+  --sky-a: rgba(248, 178, 164, 0.48);
+  --sky-b: rgba(252, 214, 162, 0.42);
+  --sky-c: rgba(226, 188, 240, 0.34);
+  --sky-d: rgba(178, 214, 234, 0.24);
+}
+html[data-sky="morning"] {
+  --sky-a: rgba(252, 222, 162, 0.44);
+  --sky-b: rgba(168, 224, 208, 0.40);
+  --sky-c: rgba(var(--ds-primary-rgb), 0.30);
+  --sky-d: rgba(176, 210, 242, 0.24);
+}
+html[data-sky="golden"] {
+  --sky-a: rgba(246, 162, 114, 0.46);
+  --sky-b: rgba(248, 192, 112, 0.42);
+  --sky-c: rgba(236, 156, 178, 0.34);
+  --sky-d: rgba(196, 168, 224, 0.22);
+}
+html[data-sky="dusk"] {
+  --sky-a: rgba(198, 168, 236, 0.48);
+  --sky-b: rgba(242, 164, 156, 0.42);
+  --sky-c: rgba(154, 196, 234, 0.36);
+  --sky-d: rgba(232, 196, 150, 0.22);
+}
+html[data-sky="night"] {
+  --sky-a: rgba(156, 174, 234, 0.48);
+  --sky-b: rgba(192, 168, 234, 0.42);
+  --sky-c: rgba(134, 202, 198, 0.34);
+  --sky-d: rgba(220, 170, 196, 0.22);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--ds-bg);
+  color: var(--ds-ink);
+  font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ==========================================================================
+   LIVING MESH BACKDROP — breathes with typing flow & sky phase
+   ========================================================================== */
+.ws-mesh {
+  position: fixed;
+  inset: -6%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(62% 58% at 14% 18%, var(--sky-a), transparent 70%),
+    radial-gradient(58% 55% at 86% 20%, var(--sky-b), transparent 70%),
+    radial-gradient(68% 62% at 52% 94%, var(--sky-c), transparent 74%),
+    radial-gradient(52% 50% at 72% 62%, var(--sky-d), transparent 68%),
+    radial-gradient(50% 48% at 24% 76%, rgba(var(--ds-accent-rgb), 0.24), transparent 70%),
+    var(--ds-bg);
+  background-size: 165% 165%;
+  animation: mesh-drift 34s ease-in-out infinite alternate;
+  filter:
+    saturate(calc(1 + var(--typing-flow) * 0.65))
+    hue-rotate(var(--typing-hue))
+    brightness(calc(1 + var(--typing-flow) * 0.04));
+  transform: scale(calc(1 + var(--typing-flow) * 0.035 + var(--typing-pulse) * 0.008));
+  transition: filter 160ms ease-out, transform 160ms ease-out, background 700ms ease;
+  will-change: transform, filter, background-position;
+}
+
+@keyframes mesh-drift {
+  0%   { background-position: 0% 0%, 100% 0%, 50% 100%, 60% 50%, 20% 80%; }
+  100% { background-position: 18% 12%, 82% 18%, 44% 84%, 74% 64%, 34% 66%; }
+}
+
+/* Floating luminous aurora orb behind the glass that chases the caret lazily */
+.ws-caret-orb {
+  position: fixed;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+  left: var(--orb-x, 50%);
+  top: var(--orb-y, 44%);
+  transform: translate(-50%, -50%) scale(calc(0.75 + var(--typing-flow) * 0.65));
+  background: radial-gradient(
+    circle,
+    rgba(var(--ds-accent-rgb), calc(0.10 + var(--typing-flow) * 0.24)) 0%,
+    rgba(var(--ds-primary-rgb), calc(0.06 + var(--typing-flow) * 0.14)) 42%,
+    transparent 72%
+  );
+  filter: blur(28px) hue-rotate(var(--typing-hue));
+  transition: left 280ms cubic-bezier(0.22, 1, 0.36, 1), top 280ms cubic-bezier(0.22, 1, 0.36, 1), transform 200ms ease;
+  will-change: left, top, transform;
+}
+
+.ws-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.42;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+/* ==========================================================================
+   CANVAS FX LAYER — single HiDPI physics overlay (60/120fps, idle-sleeps)
+   ========================================================================== */
+#fx-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 6;
+  pointer-events: none;
+}
+
+/* Legacy DOM layer used ONLY when A/B toggle is set to "Current Mechanical" */
+#legacy-fx {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   TOP LAB BAR — compact instrument strip (auto-fades while typing)
+   ========================================================================== */
+.lab-bar {
+  position: fixed;
+  top: 0.75rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem 0.45rem;
+  padding: 0.45rem 0.75rem;
+  max-width: min(1040px, 95vw);
+  border-radius: 1.2rem;
+  background: rgba(255, 254, 247, 0.78);
+  backdrop-filter: blur(18px) saturate(1.3);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  border: 1.5px solid rgba(30, 23, 20, 0.22);
+  box-shadow: 0 6px 24px rgba(30, 23, 20, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  transition: opacity 420ms ease, transform 360ms ease;
+}
+
+body.in-focus-typing .lab-bar {
+  opacity: 0.28;
+}
+body.in-focus-typing .lab-bar:hover {
+  opacity: 1;
+}
+
+.lab-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0 0.25rem;
+}
+.lab-group + .lab-group {
+  border-left: 1px solid rgba(30, 23, 20, 0.14);
+  padding-left: 0.5rem;
+}
+.lab-label {
+  font-size: 0.64rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--ds-ink-soft);
+  margin-right: 0.18rem;
+  user-select: none;
+}
+
+.chip {
+  appearance: none;
+  border: 1.5px solid rgba(30, 23, 20, 0.18);
+  background: rgba(251, 241, 228, 0.72);
+  color: var(--ds-ink);
+  font-family: inherit;
+  font-size: 0.71rem;
+  font-weight: 700;
+  padding: 0.26rem 0.56rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 140ms cubic-bezier(0.34, 1.56, 0.64, 1), background 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+  user-select: none;
+}
+.chip:hover {
+  transform: translateY(-1px);
+  border-color: rgba(30, 23, 20, 0.45);
+}
+.chip:active {
+  transform: scale(0.95);
+}
+.chip.active {
+  background: rgba(var(--ds-primary-rgb), 0.34);
+  border-color: var(--ds-ink);
+  box-shadow: 1.5px 1.5px 0 var(--ds-ink);
+}
+
+.dot-btn {
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  border: 1.5px solid rgba(30, 23, 20, 0.35);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 140ms ease;
+}
+.dot-btn:hover { transform: scale(1.16); }
+.dot-btn.active {
+  border-color: var(--ds-ink);
+  box-shadow: 0 0 0 2px #fffef7, 0 0 0 3.5px var(--ds-ink);
+  transform: scale(1.1);
+}
+
+/* ==========================================================================
+   FOCUS WRITING STAGE — Soft Neo Toybrut Glassmorphism
+   ========================================================================== */
+.ws-stage {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  z-index: 3;
+  width: min(920px, 92vw);
+  height: min(76vh, 760px);
+  margin-top: calc(50vh - min(38vh, 380px) + 1.4rem);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: clamp(1.8rem, 4.4vw, 3.1rem);
+  border-radius: 1.85rem;
+
+  /* Frosted paper glassmorphism that keeps #1e1714 ink razor sharp */
+  background: rgba(255, 254, 247, var(--stage-alpha));
+  backdrop-filter: blur(var(--stage-blur)) saturate(1.38);
+  -webkit-backdrop-filter: blur(var(--stage-blur)) saturate(1.38);
+
+  border: 2px solid rgba(30, 23, 20, 0.86);
+  box-shadow:
+    5px 6px 0 rgba(30, 23, 20, 0.88),
+    0 24px 64px rgba(var(--ds-accent-rgb), calc(0.10 + var(--typing-flow) * 0.20)),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.88),
+    inset 0 -1px 0 rgba(var(--ds-primary-rgb), calc(0.14 + var(--typing-flow) * 0.22));
+  transition:
+    background 260ms ease,
+    backdrop-filter 260ms ease,
+    box-shadow 220ms ease,
+    border-color 220ms ease;
+}
+
+/* Solid paper mode (for A/B comparison with current FocusEditor) */
+html[data-surface="solid"] .ws-stage {
+  background: rgba(255, 254, 247, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 5px 6px 0 var(--ds-ink);
+}
+
+/* Luminous glass edge sheen */
+.ws-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.52) 0%,
+    rgba(255, 255, 255, 0.08) 38%,
+    rgba(var(--ds-primary-rgb), calc(0.03 + var(--typing-flow) * 0.08)) 100%
+  );
+  opacity: 0.85;
+  transition: opacity 260ms ease;
+}
+html[data-surface="solid"] .ws-stage::before {
+  opacity: 0;
+}
+
+.ws-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  position: relative;
+  z-index: 2;
+}
+
+.ws-title {
+  flex: 1;
+  background: transparent;
+  border: 0;
+  outline: none;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--ds-ink);
+}
+.ws-title::placeholder {
+  color: var(--ds-ink);
+  opacity: 0.34;
+}
+
+.ws-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  transition: opacity 420ms ease;
+}
+body.in-focus-typing .ws-controls {
+  opacity: 0.32;
+}
+body.in-focus-typing .ws-controls:hover {
+  opacity: 1;
+}
+
+.ws-pill {
+  height: 2.2rem;
+  padding: 0 0.78rem;
+  border-radius: 999px;
+  border: 1.5px solid rgba(30, 23, 20, 0.35);
+  background: rgba(251, 241, 228, 0.76);
+  color: var(--ds-ink);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.34rem;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 rgba(30, 23, 20, 0.75);
+  transition: transform 140ms cubic-bezier(0.34, 1.56, 0.64, 1), background 140ms ease;
+}
+.ws-pill:hover {
+  transform: translate(-1px, -1px);
+  background: rgba(var(--ds-primary-rgb), 0.28);
+}
+.ws-pill:active { transform: translate(1px, 1px); }
+
+/* ── Optional Tutor Sprint Ribbon (shows engine reuse for typing tutor) ── */
+.tutor-strip {
+  display: none;
+  position: relative;
+  z-index: 2;
+  padding: 0.75rem 1rem;
+  border-radius: 1rem;
+  background: rgba(251, 241, 228, 0.68);
+  border: 1.5px solid rgba(30, 23, 20, 0.16);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.96rem;
+  line-height: 1.6;
+  letter-spacing: 0.01em;
+}
+body.tutor-mode .tutor-strip { display: block; }
+.tutor-strip .t-hit  { color: var(--ds-accent-ink); font-weight: 600; }
+.tutor-strip .t-miss { color: #b5452e; text-decoration: underline wavy #c98a5e; }
+.tutor-strip .t-cur  { background: rgba(var(--ds-accent-rgb), 0.32); border-radius: 3px; padding: 0 1px; }
+.tutor-strip .t-rem  { color: rgba(30, 23, 20, 0.38); }
+.tutor-meta {
+  display: flex;
+  justify-content: space-between;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ds-ink-soft);
+  margin-bottom: 0.3rem;
+}
+
+/* ── Main Writing Field ──────────────────────────────────────────────── */
+.ws-text {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  overflow-y: auto;
+  outline: none;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: clamp(1.06rem, 1.85vw, 1.32rem);
+  line-height: 1.82;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--ds-ink);
+  caret-color: var(--ds-accent);
+  padding-right: 0.4rem;
+}
+.ws-text:empty::before {
+  content: 'Start typing slowly… then pick up speed to feel the palette, sparkles, glass glow & music bloom.';
+  color: var(--ds-ink);
+  opacity: 0.32;
+  pointer-events: none;
+}
+.ws-text::selection {
+  background: rgba(var(--ds-accent-rgb), 0.28);
+}
+
+/* ── Footer + Live Synesthetic Telemetry Bar ─────────────────────────── */
+.ws-footer {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--ds-ink);
+  user-select: none;
+  flex-shrink: 0;
+  padding-top: 0.35rem;
+  border-top: 1px solid rgba(30, 23, 20, 0.08);
+}
+
+.flow-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.flow-track {
+  width: 96px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(30, 23, 20, 0.10);
+  overflow: hidden;
+  border: 1px solid rgba(30, 23, 20, 0.14);
+}
+.flow-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--ds-primary), var(--ds-accent), #ce5d97, #8b7ec8, #3aa99f);
+  background-size: 200% 100%;
+  transition: width 90ms linear;
+}
+
+.tier-badge {
+  padding: 0.15rem 0.52rem;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  background: rgba(var(--ds-primary-rgb), calc(0.18 + var(--typing-flow) * 0.35));
+  border: 1px solid rgba(30, 23, 20, 0.16);
+  color: var(--ds-ink);
+  transition: background 180ms ease;
+}
+
+.stat-muted { opacity: 0.52; }
+
+/* ── Legacy mechanical keyframes (for A/B compare only) ─────────────── */
+@keyframes legacy-ripple {
+  0%   { transform: scale(0); opacity: 0.9; }
+  70%  { transform: scale(1); opacity: 0.45; }
+  100% { transform: scale(1.2); opacity: 0; }
+}
+@keyframes legacy-pastel {
+  0%   { opacity: 0.8; transform: translate(0, 0) scale(1) rotate(0deg); }
+  100% { opacity: 0; transform: translate(-20px, -20px) scale(0.5) rotate(180deg); }
+}
+
+@media (max-width: 720px) {
+  .lab-bar { border-radius: 1.1rem; top: 0.45rem; }
+  .ws-stage { width: 96vw; height: 74vh; margin-top: 20vh; padding: 1.25rem; }
+  .ws-shortcut { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="ws-mesh" aria-hidden="true"></div>
+<div class="ws-caret-orb" id="caret-orb" aria-hidden="true"></div>
+<div class="ws-grain" aria-hidden="true"></div>
+<canvas id="fx-canvas" aria-hidden="true"></canvas>
+<div id="legacy-fx" aria-hidden="true"></div>
+
+<!-- Compact Lab Console -->
+<div class="lab-bar" role="toolbar" aria-label="Synesthetic Typing Lab Controls">
+  <div class="lab-group">
+    <span class="lab-label">Engine</span>
+    <button class="chip active" data-engine="lush">Lush v3</button>
+    <button class="chip" data-engine="legacy">Current</button>
+  </div>
+
+  <div class="lab-group">
+    <span class="lab-label">Sound</span>
+    <button class="chip active" data-audio="felt">Felt Musical</button>
+    <button class="chip" data-audio="thock">Thock</button>
+    <button class="chip" data-audio="synth">Dream Synth</button>
+    <button class="chip" data-audio="silent">Off</button>
+  </div>
+
+  <div class="lab-group">
+    <span class="lab-label">Surface</span>
+    <button class="chip active" data-surface="glass">Glass</button>
+    <button class="chip" data-surface="solid">Solid</button>
+  </div>
+
+  <div class="lab-group">
+    <span class="lab-label">Sky</span>
+    <button class="chip" data-sky="dawn">Dawn</button>
+    <button class="chip" data-sky="morning">Morning</button>
+    <button class="chip active" data-sky="golden">Golden</button>
+    <button class="chip" data-sky="dusk">Dusk</button>
+    <button class="chip" data-sky="night">Night</button>
+  </div>
+
+  <div class="lab-group" aria-label="DaySay Theme">
+    <button class="dot-btn active" data-theme="peach"     style="background:#f6a785" title="Peach"></button>
+    <button class="dot-btn"        data-theme="mint"      style="background:#57c9a6" title="Mint"></button>
+    <button class="dot-btn"        data-theme="bubblegum" style="background:#ff8fca" title="Bubblegum"></button>
+    <button class="dot-btn"        data-theme="lavender"  style="background:#b49ae6" title="Lavender"></button>
+    <button class="dot-btn"        data-theme="gilded"    style="background:#e6b54c" title="Gilded"></button>
+  </div>
+</div>
+
+<!-- Focus Editor Stage -->
+<main class="ws-stage" id="stage">
+  <div class="ws-header">
+    <input class="ws-title" id="title-input" value="Thursday morning notes" placeholder="Untitled day" aria-label="Entry title" />
+    <div class="ws-controls">
+      <button class="ws-pill" id="btn-demo" title="Auto-type a lush demo burst so you can watch the flow progression">▶ Demo Burst</button>
+      <button class="ws-pill" id="btn-tutor" title="Preview how the same engine powers a typing tutor with hit-confirm">✦ Tutor Mode</button>
+      <button class="ws-pill" id="btn-clear" title="Clear writing field">Clear</button>
+    </div>
+  </div>
+
+  <!-- Typing Tutor Reuse Preview Strip -->
+  <div class="tutor-strip" id="tutor-strip">
+    <div class="tutor-meta">
+      <span>Engine Reuse Preview · Hit-Confirm Mode</span>
+      <span id="tutor-score">0% accuracy · combo 0</span>
+    </div>
+    <div id="tutor-prompt"></div>
+  </div>
+
+  <div
+    class="ws-text"
+    id="editor"
+    contenteditable="true"
+    role="textbox"
+    aria-multiline="true"
+    aria-label="Entry text"
+    spellcheck="false"
+  ></div>
+
+  <footer class="ws-footer">
+    <div class="flow-meter">
+      <span id="word-count" class="stat-muted">0 words</span>
+      <div class="flow-track" title="Live typing flow (decays smoothly when you pause)">
+        <div class="flow-fill" id="flow-fill"></div>
+      </div>
+      <span class="tier-badge" id="tier-badge">still</span>
+      <span id="wpm-readout" class="stat-muted">0 wpm</span>
+    </div>
+    <span class="stat-muted ws-shortcut">try: slow words → fast sprint · ! ? . · Enter · Backspace</span>
+  </footer>
+</main>
+
+<script type="module">
+/* ==========================================================================
+   SYNESTHETIC TYPING ENGINE v3 — Clean 4-Layer Architecture Prototype
+   --------------------------------------------------------------------------
+   1. TypingTelemetry   (pure JS momentum, WPM, cadence, QWERTY column, events)
+   2. VisualStage       (single HiDPI <canvas>, pooled physics, flow palettes)
+   3. AcousticStage     (humanized Topre thock + scale-locked felt/dream synth)
+   4. AtmosphereBridge  (CSS vars for glassmorphism, living mesh, focus-fade)
+   ========================================================================== */
+
+// ── Flexoki-calibrated warm pigments (stay vibrant on #fffef7 cream paper!) ──
+const PRISM_PIGMENTS = [
+  '#da702c', // persimmon
+  '#d0a215', // marigold
+  '#ce5d97', // dusty rose
+  '#8b7ec8', // soft iris
+  '#3aa99f', // muted teal
+  '#879a39', // warm sage
+  '#4385be', // horizon blue
+  '#e8704a', // kodachrome coral
+];
+
+const THEME_PALETTES = {
+  peach:     ['#f59e4b', '#f6a785', '#e8704a', '#d0a215', '#ce5d97'],
+  mint:      ['#3bb6a0', '#57c9a6', '#879a39', '#4385be', '#d0a215'],
+  bubblegum: ['#ff6aa8', '#ff8fca', '#b49ae6', '#f59e4b', '#3aa99f'],
+  lavender:  ['#9b7ad8', '#b49ae6', '#ce5d97', '#4385be', '#57c9a6'],
+  gilded:    ['#d9982f', '#e6b54c', '#e8704a', '#ce5d97', '#3aa99f'],
+};
+
+// QWERTY spatial pan map (-1 far left → +1 far right)
+const QWERTY_PAN = {};
+['1qaz', '2wsx', '3edc', '4rfv', '5tgb', '6yhn', '7ujm', '8ik,', '9ol.', '0p;/'].forEach((col, i) => {
+  const pan = ((i / 9) * 2 - 1) * 0.28; // gentle ±0.28 stereo image
+  for (const ch of col) QWERTY_PAN[ch] = pan;
+});
+
+// Musical scales (Hz) mapped to DaySay Sky Phases — impossible to hit a wrong note!
+const SKY_SCALES = {
+  // Dawn: F Lydian (luminous, lifting)
+  dawn:    [349.23, 392.00, 440.00, 493.88, 523.25, 587.33, 659.25, 698.46, 783.99, 880.00],
+  // Morning: C Major Pentatonic (bright, clear, friendly)
+  morning: [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00],
+  // Golden: D Major 9 Pentatonic (warm sunlit Rhodes)
+  golden:  [293.66, 329.63, 369.99, 440.00, 493.88, 587.33, 659.25, 739.99, 880.00, 987.77],
+  // Dusk: Eb Major 7 / Dreamy (velvet twilight)
+  dusk:    [311.13, 349.23, 392.00, 466.16, 523.25, 587.33, 622.25, 698.46, 783.99, 932.33],
+  // Night: A Minor 9 Pentatonic (floating, calm, nocturnal)
+  night:   [220.00, 261.63, 293.66, 329.63, 392.00, 440.00, 493.88, 523.25, 659.25, 783.99],
+};
+
+const rand = (min, max) => min + Math.random() * (max - min);
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+// ==========================================================================
+// 1. TYPING TELEMETRY — Continuous Flow Physics (Zero DOM/Audio Dependencies)
+// ==========================================================================
+class TypingTelemetry {
+  constructor() {
+    this.flow = 0;           // 0..1 continuous momentum (smoothly decays!)
+    this.pulse = 0;          // 0..1 instantaneous stroke impulse
+    this.wpm = 0;
+    this.combo = 0;
+    this.wordLen = 0;
+    this.intervals = [];
+    this.lastStrokeAt = 0;
+    this.listeners = new Set();
+  }
+
+  subscribe(fn) {
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
+  }
+
+  emit(type, payload) {
+    for (const fn of this.listeners) fn(type, payload);
+  }
+
+  recordStroke({ key, char, caret, isDelete = false, isPaste = false }) {
+    const now = performance.now();
+    const dt = this.lastStrokeAt ? now - this.lastStrokeAt : 420;
+    this.lastStrokeAt = now;
+
+    // Track recent inter-key intervals for smooth WPM & cadence
+    if (!isDelete && dt > 25 && dt < 2200) {
+      this.intervals.push(dt);
+      if (this.intervals.length > 14) this.intervals.shift();
+    }
+
+    const avgDt = this.intervals.length
+      ? this.intervals.reduce((a, b) => a + b, 0) / this.intervals.length
+      : 420;
+    this.wpm = this.intervals.length >= 2 ? Math.round(clamp(60000 / (avgDt * 5), 0, 180)) : 0;
+
+    // Flow builds organically with speed & rhythm — fast strokes add more lift
+    if (!isDelete) {
+      const speedBoost = clamp(1 - (dt - 65) / 520, 0.12, 1);
+      const gain = 0.045 + speedBoost * 0.075;
+      this.flow = clamp(this.flow + gain * (1 - this.flow * 0.35), 0, 1);
+      this.pulse = 1;
+      this.combo++;
+    } else {
+      this.flow = clamp(this.flow * 0.94, 0, 1);
+      this.wordLen = Math.max(0, this.wordLen - 1);
+    }
+
+    const ch = (char || key || '').toLowerCase();
+    const pan = QWERTY_PAN[ch] ?? rand(-0.12, 0.12);
+    const isVowel = 'aeiou'.includes(ch);
+    const isSpace = key === ' ' || char === ' ';
+    const isEnter = key === 'Enter';
+    const isPunct = ['.', '!', '?', ',', ';', ':'].includes(key || char);
+
+    let kind = 'letter';
+    if (isPaste) kind = 'paste';
+    else if (isDelete) kind = 'delete';
+    else if (isEnter) kind = 'newline';
+    else if (isSpace) kind = 'word';
+    else if (isPunct) kind = 'punctuation';
+
+    const completedWordLen = isSpace || isEnter || isPunct ? this.wordLen : 0;
+    if (isSpace || isEnter || isPunct) this.wordLen = 0;
+    else if (!isDelete && key?.length === 1) this.wordLen++;
+
+    const ctx = {
+      key,
+      char: char || key,
+      kind,
+      isVowel,
+      pan,
+      caret,
+      flow: this.flow,
+      tier: this.getTier(),
+      wpm: this.wpm,
+      combo: this.combo,
+      wordLen: completedWordLen,
+      dt,
+    };
+
+    this.emit('stroke', ctx);
+    return ctx;
+  }
+
+  // Called every animation frame — smooth natural ember cooldown
+  tick(dtSec) {
+    const idleMs = this.lastStrokeAt ? performance.now() - this.lastStrokeAt : 9999;
+    // Slight hold before cooling so brief word-pauses don't feel cliffy
+    const coolRate = idleMs > 650 ? 0.52 : 0.14;
+    this.flow = Math.max(0, this.flow - this.flow * coolRate * dtSec - (idleMs > 900 ? 0.04 * dtSec : 0));
+    this.pulse = Math.max(0, this.pulse - this.pulse * 8.5 * dtSec);
+    if (idleMs > 2400) {
+      this.wpm = Math.max(0, Math.round(this.wpm * (1 - 2.2 * dtSec)));
+      if (idleMs > 3200) {
+        this.combo = 0;
+        this.intervals.length = 0;
+      }
+    }
+    return this.flow;
+  }
+
+  getTier() {
+    if (this.flow < 0.06) return 'still';
+    if (this.flow < 0.28) return 'gentle';
+    if (this.flow < 0.56) return 'warming';
+    if (this.flow < 0.80) return 'flowing';
+    return 'sparkstorm';
+  }
+}
+
+// ==========================================================================
+// 2. VISUAL STAGE — Single HiDPI Canvas 2D Physics Particle Engine
+// ==========================================================================
+class VisualStage {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.particles = [];
+    this.pool = [];
+    this.ribbonPoints = []; // delicate caret ribbon at high flow
+    this.themeName = 'peach';
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.resize();
+    window.addEventListener('resize', () => this.resize());
+  }
+
+  resize() {
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.w = window.innerWidth;
+    this.h = window.innerHeight;
+    this.canvas.width = Math.round(this.w * this.dpr);
+    this.canvas.height = Math.round(this.h * this.dpr);
+    this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+  }
+
+  pickColor(flow) {
+    const themeCols = THEME_PALETTES[this.themeName] || THEME_PALETTES.peach;
+    // Low flow: calm theme pigments. Higher flow: prism blooms organically!
+    const prismChance = clamp((flow - 0.30) * 1.35, 0, 0.78);
+    if (Math.random() < prismChance) return pick(PRISM_PIGMENTS);
+    return pick(themeCols);
+  }
+
+  spawn(opts) {
+    if (this.particles.length > 260) return; // gentle cap for silky FPS
+    const p = this.pool.pop() || {};
+    p.x = opts.x;
+    p.y = opts.y;
+    p.vx = opts.vx ?? 0;
+    p.vy = opts.vy ?? 0;
+    p.drag = opts.drag ?? 0.94;
+    p.gravity = opts.gravity ?? -18; // gentle upward buoyancy by default
+    p.size = opts.size ?? 5;
+    p.endSize = opts.endSize ?? p.size * 0.25;
+    p.alpha = opts.alpha ?? 0.85;
+    p.color = opts.color ?? '#f59e4b';
+    p.shape = opts.shape ?? 'dot'; // dot | sparkle4 | ring | petal | crescent | ghost | streak
+    p.glyph = opts.glyph ?? '';
+    p.rot = opts.rot ?? rand(0, Math.PI * 2);
+    p.vrot = opts.vrot ?? rand(-2.2, 2.2);
+    p.wobbleAmp = opts.wobbleAmp ?? rand(8, 28);
+    p.wobbleFreq = opts.wobbleFreq ?? rand(3, 7);
+    p.phase = rand(0, Math.PI * 2);
+    p.life = 0;
+    p.maxLife = opts.maxLife ?? rand(0.55, 1.05);
+    p.twinkle = opts.twinkle ?? (Math.random() < 0.55);
+    this.particles.push(p);
+  }
+
+  onStroke(ctx) {
+    const { caret, flow, kind, key, char, wordLen } = ctx;
+    if (!caret) return;
+    const { x, y } = caret;
+
+    // Record caret path for silky ribbon wisps when flowing
+    if (flow > 0.42 && kind !== 'delete') {
+      this.ribbonPoints.push({ x, y: y + 4, life: 0, maxLife: 0.42 + flow * 0.35, color: this.pickColor(flow), width: 1.5 + flow * 2.5 });
+      if (this.ribbonPoints.length > 26) this.ribbonPoints.shift();
+    }
+
+    if (kind === 'delete') {
+      // Soft inward collapsing warm dust puff (forgiving, tactile)
+      for (let i = 0; i < 4; i++) {
+        const a = rand(0, Math.PI * 2);
+        const r = rand(10, 22);
+        this.spawn({
+          x: x + Math.cos(a) * r,
+          y: y + Math.sin(a) * r,
+          vx: -Math.cos(a) * rand(24, 48),
+          vy: -Math.sin(a) * rand(24, 48),
+          drag: 0.88,
+          gravity: 8,
+          size: rand(2.5, 4.5),
+          color: '#b7a99a',
+          alpha: 0.55,
+          shape: 'dot',
+          maxLife: rand(0.28, 0.45),
+        });
+      }
+      return;
+    }
+
+    if (kind === 'newline') {
+      // Enter: soft horizon shimmer wave — lets the paragraph breathe
+      const count = 9 + Math.floor(flow * 10);
+      for (let i = 0; i < count; i++) {
+        const spreadX = rand(-40, 120);
+        this.spawn({
+          x: x + spreadX * 0.25,
+          y: y + rand(-6, 6),
+          vx: spreadX * rand(0.8, 1.6),
+          vy: rand(-38, -8),
+          drag: 0.92,
+          gravity: -10,
+          size: rand(3.5, 8.5),
+          color: this.pickColor(Math.min(1, flow + 0.3)),
+          alpha: rand(0.65, 0.95),
+          shape: pick(['sparkle4', 'sparkle4', 'dot', 'petal']),
+          maxLife: rand(0.65, 1.25),
+        });
+      }
+      // Subtle soft ink halo
+      this.spawn({
+        x, y,
+        size: 6, endSize: 44 + flow * 32,
+        color: this.pickColor(flow + 0.2),
+        alpha: 0.38,
+        shape: 'ring',
+        maxLife: 0.62,
+      });
+      return;
+    }
+
+    if (kind === 'punctuation') {
+      if (key === '!') {
+        // Exclamation: joyful upward sparkling fountain!
+        for (let i = 0; i < 11 + Math.floor(flow * 7); i++) {
+          const angle = rand(-Math.PI * 0.82, -Math.PI * 0.18);
+          const spd = rand(55, 165);
+          this.spawn({
+            x: x + rand(-4, 4),
+            y: y - 4,
+            vx: Math.cos(angle) * spd,
+            vy: Math.sin(angle) * spd,
+            drag: 0.93,
+            gravity: 110, // delicate fountain arc
+            size: rand(4, 9.5),
+            color: this.pickColor(Math.min(1, flow + 0.35)),
+            alpha: 0.95,
+            shape: pick(['sparkle4', 'sparkle4', 'petal', 'dot']),
+            maxLife: rand(0.6, 1.15),
+          });
+        }
+      } else if (key === '?') {
+        // Question: playful curling swirl of motes
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2 + rand(-0.2, 0.2);
+          this.spawn({
+            x: x + Math.cos(a) * 6,
+            y: y + Math.sin(a) * 6,
+            vx: Math.cos(a + 1.1) * rand(35, 75),
+            vy: Math.sin(a + 1.1) * rand(35, 75) - 24,
+            drag: 0.94,
+            gravity: -22,
+            wobbleAmp: rand(22, 42),
+            size: rand(3.5, 7.5),
+            color: this.pickColor(Math.min(1, flow + 0.25)),
+            alpha: 0.85,
+            shape: pick(['crescent', 'sparkle4', 'dot']),
+            maxLife: rand(0.7, 1.15),
+          });
+        }
+      } else {
+        // Period / comma: poetic settling ink-drop ripple + 2 gentle motes
+        this.spawn({
+          x, y: y + 4,
+          size: 4, endSize: 30 + flow * 22,
+          color: this.pickColor(flow),
+          alpha: 0.42,
+          shape: 'ring',
+          maxLife: 0.58,
+        });
+        for (let i = 0; i < 3; i++) {
+          this.spawn({
+            x: x + rand(-8, 8), y: y + rand(-4, 4),
+            vx: rand(-22, 22), vy: rand(-36, -12),
+            size: rand(3, 6), color: this.pickColor(flow + 0.15),
+            shape: pick(['sparkle4', 'dot']), maxLife: rand(0.55, 0.9),
+          });
+        }
+      }
+      return;
+    }
+
+    if (kind === 'word') {
+      // Spacebar: organic "exhale" of floating motes scaled by word length & flow
+      const count = clamp(2 + Math.floor(wordLen * 0.35 + flow * 4), 2, 9);
+      for (let i = 0; i < count; i++) {
+        this.spawn({
+          x: x + rand(-18, 6),
+          y: y + rand(-8, 8),
+          vx: rand(-34, 24),
+          vy: rand(-62, -16) * (0.7 + flow * 0.6),
+          drag: 0.95,
+          gravity: -16,
+          wobbleAmp: rand(16, 36),
+          size: rand(3, 6.5 + flow * 4),
+          color: this.pickColor(flow + 0.12),
+          alpha: rand(0.55, 0.9),
+          shape: Math.random() < 0.45 + flow * 0.35 ? 'sparkle4' : pick(['dot', 'petal', 'crescent']),
+          maxLife: rand(0.65, 1.25),
+        });
+      }
+      return;
+    }
+
+    // ── Regular letter keystroke: stochastic, organic, flow-reactive! ──
+    // At low flow: quiet, sparse, literary (sometimes 1 speck, sometimes 2)
+    // At high flow: vibrant prism sparkles, floating wisps, rare whimsical glyphs!
+    const baseCount = flow < 0.22
+      ? (Math.random() < 0.72 ? 1 : 2)
+      : Math.floor(1 + flow * 3.8 + (Math.random() < 0.45 ? 1 : 0));
+
+    for (let i = 0; i < baseCount; i++) {
+      // Float up-and-behind the reading line so freshly typed glyphs stay 100% legible
+      const angle = rand(-Math.PI * 1.05, -Math.PI * 0.05);
+      const speed = rand(26, 62 + flow * 96);
+      const isSparkle = Math.random() < (0.20 + flow * 0.62);
+      const isPetal = !isSparkle && flow > 0.48 && Math.random() < 0.28;
+
+      this.spawn({
+        x: x + rand(-10, 6),
+        y: y + rand(-16, 4),
+        vx: Math.cos(angle) * speed - rand(4, 18),
+        vy: Math.sin(angle) * speed - rand(14, 30),
+        drag: rand(0.92, 0.96),
+        gravity: rand(-28, -10),
+        wobbleAmp: rand(12, 34),
+        size: isSparkle ? rand(4.5, 7 + flow * 6.5) : rand(2.2, 4.8 + flow * 3.5),
+        color: this.pickColor(flow),
+        alpha: rand(0.55, 0.92),
+        shape: isSparkle ? 'sparkle4' : isPetal ? 'petal' : 'dot',
+        maxLife: rand(0.46, 0.90 + flow * 0.50),
+      });
+    }
+
+    // Subtle paper-friendly ghost letter echo ONLY in high flow (rare, magical, never noisy)
+    if (flow > 0.64 && char && char.length === 1 && Math.random() < 0.34) {
+      this.spawn({
+        x: x - 4,
+        y: y + 2,
+        vx: rand(-16, 12),
+        vy: rand(-34, -18),
+        drag: 0.95,
+        gravity: -8,
+        size: rand(14, 18),
+        color: this.pickColor(flow),
+        alpha: 0.38,
+        shape: 'ghost',
+        glyph: char,
+        rot: rand(-0.18, 0.18),
+        vrot: rand(-0.4, 0.4),
+        maxLife: rand(0.55, 0.85),
+        twinkle: false,
+      });
+    }
+
+    // Occasional soft micro-ring on accented strokes (not every single key!)
+    if (flow > 0.32 && Math.random() < 0.18 + flow * 0.15) {
+      this.spawn({
+        x, y,
+        size: 3,
+        endSize: rand(18, 34 + flow * 18),
+        color: this.pickColor(flow),
+        alpha: 0.26 + flow * 0.16,
+        shape: 'ring',
+        maxLife: rand(0.36, 0.56),
+      });
+    }
+  }
+
+  // Tutor reuse hook: fighting-game "hit confirm" or gentle miss wobble
+  emitJudgement(type, caret) {
+    if (!caret) return;
+    const { x, y } = caret;
+    if (type === 'perfect') {
+      for (let i = 0; i < 6; i++) {
+        const a = rand(0, Math.PI * 2);
+        this.spawn({
+          x, y,
+          vx: Math.cos(a) * rand(45, 110),
+          vy: Math.sin(a) * rand(45, 110) - 20,
+          size: rand(5, 9),
+          color: '#3aa99f',
+          alpha: 0.9,
+          shape: 'sparkle4',
+          maxLife: rand(0.45, 0.75),
+        });
+      }
+    } else if (type === 'miss') {
+      this.spawn({
+        x, y,
+        size: 6, endSize: 28,
+        color: '#c98a5e',
+        alpha: 0.55,
+        shape: 'ring',
+        maxLife: 0.34,
+      });
+    }
+  }
+
+  updateAndRender(dt) {
+    const ctx = this.ctx;
+    ctx.clearRect(0, 0, this.w, this.h);
+
+    // 1. Render fading caret silk ribbon (when in flow)
+    if (this.ribbonPoints.length > 1) {
+      for (let i = this.ribbonPoints.length - 1; i >= 0; i--) {
+        this.ribbonPoints[i].life += dt;
+        if (this.ribbonPoints[i].life >= this.ribbonPoints[i].maxLife) {
+          this.ribbonPoints.splice(i, 1);
+        }
+      }
+      if (this.ribbonPoints.length > 1) {
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        for (let i = 1; i < this.ribbonPoints.length; i++) {
+          const a = this.ribbonPoints[i - 1];
+          const b = this.ribbonPoints[i];
+          const dist = Math.hypot(b.x - a.x, b.y - a.y);
+          if (dist > 140) continue; // skip line-wrap jumps
+          const t = 1 - b.life / b.maxLife;
+          ctx.strokeStyle = b.color;
+          ctx.globalAlpha = t * t * 0.28;
+          ctx.lineWidth = b.width * t;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+
+    // 2. Update & draw pooled physics particles
+    for (let i = this.particles.length - 1; i >= 0; i--) {
+      const p = this.particles[i];
+      p.life += dt;
+      if (p.life >= p.maxLife) {
+        this.particles.splice(i, 1);
+        this.pool.push(p);
+        continue;
+      }
+
+      const progress = p.life / p.maxLife;
+      const easeOut = 1 - Math.pow(1 - progress, 3);
+
+      // Physics step
+      const dragPow = Math.pow(p.drag, dt * 60);
+      p.vx *= dragPow;
+      p.vy = p.vy * dragPow + p.gravity * dt;
+      const wobble = Math.sin(p.life * p.wobbleFreq + p.phase) * p.wobbleAmp * dt;
+      p.x += p.vx * dt + wobble;
+      p.y += p.vy * dt;
+      p.rot += p.vrot * dt;
+
+      // Smooth fade-in then graceful fade-out + twinkle
+      const fadeIn = Math.min(1, progress * 7);
+      const fadeOut = 1 - Math.pow(progress, 1.85);
+      const twinkleMul = p.twinkle ? 0.65 + 0.35 * Math.sin(p.life * 22 + p.phase) : 1;
+      const alpha = p.alpha * fadeIn * fadeOut * twinkleMul;
+      if (alpha <= 0.01) continue;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+
+      if (p.shape === 'ring') {
+        const r = p.size + (p.endSize - p.size) * easeOut;
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = Math.max(0.8, 2.2 * (1 - progress));
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.5, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (p.shape === 'sparkle4') {
+        // Crisp 4-point astroid star (feels gilded & handcrafted on cotton paper!)
+        const s = (p.size + (p.endSize - p.size) * easeOut) * (0.85 + 0.25 * Math.sin(progress * Math.PI));
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.moveTo(0, -s);
+        ctx.quadraticCurveTo(0, 0, s, 0);
+        ctx.quadraticCurveTo(0, 0, 0, s);
+        ctx.quadraticCurveTo(0, 0, -s, 0);
+        ctx.quadraticCurveTo(0, 0, 0, -s);
+        ctx.closePath();
+        ctx.fill();
+        // Tiny warm paper highlight core
+        ctx.fillStyle = '#fffef7';
+        ctx.globalAlpha = alpha * 0.7;
+        ctx.beginPath();
+        ctx.arc(0, 0, Math.max(0.8, s * 0.16), 0, Math.PI * 2);
+        ctx.fill();
+      } else if (p.shape === 'petal') {
+        const s = p.size * (1 - progress * 0.4);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, s * 0.75, s * 0.38, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (p.shape === 'crescent') {
+        const s = p.size * (1 - progress * 0.35);
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 1.6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(0, 0, s * 0.65, -0.8, 1.8);
+        ctx.stroke();
+      } else if (p.shape === 'ghost') {
+        ctx.fillStyle = p.color;
+        ctx.font = `600 ${p.size}px "JetBrains Mono", monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(p.glyph, 0, 0);
+      } else {
+        // Soft glowing pigment mote
+        const r = Math.max(0.8, (p.size + (p.endSize - p.size) * easeOut) * 0.5);
+        const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 1.9);
+        grad.addColorStop(0, p.color);
+        grad.addColorStop(0.55, p.color);
+        grad.addColorStop(1, 'rgba(255, 254, 247, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 1.9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    return this.particles.length > 0 || this.ribbonPoints.length > 0;
+  }
+
+  clear() {
+    this.particles.length = 0;
+    this.ribbonPoints.length = 0;
+    this.ctx.clearRect(0, 0, this.w, this.h);
+  }
+}
+
+// ==========================================================================
+// 3. ACOUSTIC STAGE — Humanized Topre Thock + Scale-Locked Felt/Dream Synth
+// ==========================================================================
+class AcousticStage {
+  constructor() {
+    this.mode = 'felt'; // 'felt' | 'thock' | 'synth' | 'silent'
+    this.sky = 'golden';
+    this.ctx = null;
+    this.master = null;
+    this.delaySend = null;
+    this.noiseBuffer = null;
+    this.scaleIdx = 2; // Markov step-wise melody cursor
+  }
+
+  ensureContext() {
+    if (this.mode === 'silent') return null;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!this.ctx) {
+      this.ctx = new AC();
+      const comp = this.ctx.createDynamicsCompressor();
+      comp.threshold.value = -18;
+      comp.knee.value = 18;
+      comp.ratio.value = 4;
+
+      this.master = this.ctx.createGain();
+      this.master.gain.value = 0.72;
+      this.master.connect(comp);
+      comp.connect(this.ctx.destination);
+
+      // Lush 20-line stereo shimmer delay (zero impulse files!)
+      const delay = this.ctx.createDelay(0.6);
+      delay.delayTime.value = 0.24;
+      const fb = this.ctx.createGain();
+      fb.gain.value = 0.28;
+      const lp = this.ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 2100;
+      const wet = this.ctx.createGain();
+      wet.gain.value = 0.24;
+
+      delay.connect(lp);
+      lp.connect(fb);
+      fb.connect(delay);
+      lp.connect(wet);
+      wet.connect(this.master);
+      this.delaySend = delay;
+
+      // Pre-bake 60ms filtered noise buffer for organic keycap tactile thock
+      const len = Math.floor(this.ctx.sampleRate * 0.06);
+      this.noiseBuffer = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const data = this.noiseBuffer.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.22));
+      }
+    }
+    if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+    return this.ctx;
+  }
+
+  playThock(pan = 0, flow = 0, variant = 'letter') {
+    const ac = this.ensureContext();
+    if (!ac) return;
+    const now = ac.currentTime;
+
+    // Faster typing softens raw click slightly so rapid sprints stay velvety
+    const speedDuck = 1 - flow * 0.24;
+    const pitchJitter = 1 + rand(-0.045, 0.045);
+
+    const panner = ac.createStereoPanner();
+    panner.pan.value = clamp(pan, -0.35, 0.35);
+    panner.connect(this.master);
+
+    // 1. Keycap bottom-out body (warm woody/Topre sine-triangle droop)
+    const osc = ac.createOscillator();
+    const bodyGain = ac.createGain();
+    osc.type = variant === 'space' ? 'sine' : 'triangle';
+
+    const baseFreq = variant === 'space' ? 132 : variant === 'enter' ? 158 : variant === 'delete' ? 118 : 210;
+    osc.frequency.setValueAtTime(baseFreq * pitchJitter, now);
+    osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.44 * pitchJitter, now + 0.042);
+
+    const lvl = (variant === 'space' ? 0.14 : variant === 'enter' ? 0.16 : 0.10) * speedDuck * rand(0.88, 1.12);
+    bodyGain.gain.setValueAtTime(0.0001, now);
+    bodyGain.gain.exponentialRampToValueAtTime(lvl, now + 0.004);
+    bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+
+    osc.connect(bodyGain);
+    bodyGain.connect(panner);
+    osc.start(now);
+    osc.stop(now + 0.065);
+
+    // 2. Crisp felt-switch transient (bandpass noise burst)
+    if (this.noiseBuffer) {
+      const noise = ac.createBufferSource();
+      noise.buffer = this.noiseBuffer;
+      const bp = ac.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = (variant === 'space' ? 950 : variant === 'delete' ? 820 : 1850) * pitchJitter;
+      bp.Q.value = 1.6;
+      const nGain = ac.createGain();
+      nGain.gain.setValueAtTime(0.075 * speedDuck * rand(0.85, 1.15), now);
+      nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.032);
+      noise.connect(bp);
+      bp.connect(nGain);
+      nGain.connect(panner);
+      noise.start(now);
+      noise.stop(now + 0.04);
+    }
+  }
+
+  playMusicalNote(freq, { pan = 0, gain = 0.05, duration = 0.36, voice = 'felt', sendDelay = 0.35 } = {}) {
+    const ac = this.ensureContext();
+    if (!ac) return;
+    const now = ac.currentTime;
+
+    const panner = ac.createStereoPanner();
+    panner.pan.value = clamp(pan, -0.45, 0.45);
+    panner.connect(this.master);
+
+    const lp = ac.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(voice === 'chime' ? 3600 : 2100, now);
+    lp.frequency.exponentialRampToValueAtTime(voice === 'chime' ? 1400 : 720, now + duration);
+    lp.connect(panner);
+
+    if (this.delaySend && sendDelay > 0) {
+      const send = ac.createGain();
+      send.gain.value = sendDelay;
+      lp.connect(send);
+      send.connect(this.delaySend);
+    }
+
+    // Fundamental + soft warm overtone (felt piano / kalimba timbre)
+    const partials = voice === 'chime'
+      ? [{ r: 1, g: 1, t: 'sine' }, { r: 2, g: 0.22, t: 'sine' }, { r: 3.01, g: 0.08, t: 'sine' }]
+      : [{ r: 1, g: 1, t: 'sine' }, { r: 2, g: 0.16, t: 'triangle' }, { r: 0.5, g: 0.14, t: 'sine' }];
+
+    const env = ac.createGain();
+    env.gain.setValueAtTime(0.0001, now);
+    env.gain.exponentialRampToValueAtTime(gain, now + 0.011);
+    env.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    env.connect(lp);
+
+    const detune = rand(-7, 7);
+    partials.forEach(({ r, g, t }) => {
+      const osc = ac.createOscillator();
+      const pg = ac.createGain();
+      osc.type = t;
+      osc.frequency.value = freq * r;
+      osc.detune.value = detune;
+      pg.gain.value = g;
+      osc.connect(pg);
+      pg.connect(env);
+      osc.start(now);
+      osc.stop(now + duration + 0.04);
+    });
+  }
+
+  nextScaleFreq(flow = 0, leap = false) {
+    const scale = SKY_SCALES[this.sky] || SKY_SCALES.golden;
+    // Step-wise musical walk — feels composed, never random-piano chaos!
+    const step = leap ? pick([-2, 2, 3]) : pick([-1, 1, 1, 0, -1, 2]);
+    // Higher flow unlocks the upper luminous octave of the scale
+    const maxIdx = flow > 0.65 ? scale.length - 1 : flow > 0.35 ? scale.length - 3 : scale.length - 5;
+    this.scaleIdx = clamp(this.scaleIdx + step, 0, Math.max(2, maxIdx));
+    return scale[this.scaleIdx];
+  }
+
+  onStroke(ctx) {
+    if (this.mode === 'silent') return;
+    const { kind, key, pan, flow, isVowel } = ctx;
+
+    // 1. Tactile mechanical layer (present in felt & thock; softer in full synth)
+    if (this.mode !== 'synth') {
+      const v = kind === 'word' ? 'space' : kind === 'newline' ? 'enter' : kind === 'delete' ? 'delete' : 'letter';
+      this.playThock(pan, flow, v);
+    } else {
+      this.playThock(pan, Math.min(1, flow + 0.4), 'letter');
+    }
+
+    if (this.mode === 'thock') return;
+
+    const scale = SKY_SCALES[this.sky] || SKY_SCALES.golden;
+
+    // 2. Musical layer
+    if (kind === 'delete') {
+      // Soft forgiving low root breath
+      this.playMusicalNote(scale[0] * 0.5, { pan, gain: 0.028, duration: 0.16, voice: 'felt', sendDelay: 0.1 });
+      return;
+    }
+
+    if (kind === 'newline') {
+      // Warm resolving 3-note arpeggio chord bloom!
+      [scale[0], scale[2], scale[4]].forEach((f, idx) => {
+        setTimeout(() => {
+          this.playMusicalNote(f, {
+            pan: (idx - 1) * 0.22,
+            gain: 0.042 + flow * 0.02,
+            duration: 0.72,
+            voice: 'felt',
+            sendDelay: 0.52,
+          });
+        }, idx * 48);
+      });
+      return;
+    }
+
+    if (kind === 'punctuation') {
+      if (key === '!') {
+        this.playMusicalNote(scale[scale.length - 1], { pan, gain: 0.055, duration: 0.55, voice: 'chime', sendDelay: 0.55 });
+        setTimeout(() => this.playMusicalNote(scale[4], { pan: -pan, gain: 0.04, duration: 0.48, voice: 'felt', sendDelay: 0.4 }), 42);
+      } else if (key === '?') {
+        this.playMusicalNote(scale[3], { pan, gain: 0.045, duration: 0.34, voice: 'felt', sendDelay: 0.4 });
+        setTimeout(() => this.playMusicalNote(scale[5], { pan: pan + 0.15, gain: 0.045, duration: 0.46, voice: 'chime', sendDelay: 0.45 }), 65);
+      } else {
+        this.playMusicalNote(scale[0], { pan: 0, gain: 0.048, duration: 0.52, voice: 'felt', sendDelay: 0.38 });
+      }
+      return;
+    }
+
+    if (kind === 'word') {
+      // Gentle word-completion resonance
+      const f = this.nextScaleFreq(flow, flow > 0.55);
+      this.playMusicalNote(f, {
+        pan,
+        gain: 0.032 + flow * 0.032,
+        duration: 0.42 + flow * 0.22,
+        voice: flow > 0.65 ? 'chime' : 'felt',
+        sendDelay: 0.38,
+      });
+      return;
+    }
+
+    // Letter strokes:
+    // - In `felt` (DaySay default): musical shimmer wakes up gracefully with flow & vowels!
+    // - In `synth` (Dream Instrument): every keystroke plays a silky scale-walking note!
+    if (this.mode === 'synth') {
+      const f = this.nextScaleFreq(flow, false);
+      this.playMusicalNote(f, {
+        pan,
+        gain: 0.034 + flow * 0.026,
+        duration: 0.28 + flow * 0.22,
+        voice: flow > 0.62 ? 'chime' : 'felt',
+        sendDelay: 0.44,
+      });
+    } else if (this.mode === 'felt') {
+      // Cadence-gated whisper notes: rare at low flow, lush when flowing!
+      const prob = flow < 0.20 ? 0.08 : isVowel ? 0.35 + flow * 0.42 : 0.08 + flow * 0.26;
+      if (Math.random() < prob) {
+        const f = this.nextScaleFreq(flow, false);
+        this.playMusicalNote(f, {
+          pan,
+          gain: 0.022 + flow * 0.032,
+          duration: 0.34 + flow * 0.26,
+          voice: flow > 0.72 && Math.random() < 0.45 ? 'chime' : 'felt',
+          sendDelay: 0.42,
+        });
+      }
+    }
+  }
+}
+
+// ==========================================================================
+// 4. LEGACY MECHANICAL SIMULATOR (Faithful replica of current DaySay FX for A/B)
+// ==========================================================================
+function fireLegacyMechanical(caret, container) {
+  if (!caret) return;
+  const x = caret.x;
+  const y = caret.y + 22; // current caretOffsetY: 22
+
+  // Mechanical identical ripple on EVERY keystroke
+  const ripple = document.createElement('div');
+  ripple.style.cssText = `
+    position:fixed; left:${x - 32}px; top:${y - 32}px; width:64px; height:64px;
+    border-radius:50%; border:2px solid var(--ds-accent); opacity:0.65;
+    animation:legacy-ripple 720ms cubic-bezier(0,0,0.2,1) forwards; pointer-events:none;
+  `;
+  container.appendChild(ripple);
+  setTimeout(() => ripple.remove(), 730);
+
+  // Uniform up-left marching pastel dot
+  const dot = document.createElement('div');
+  dot.style.cssText = `
+    position:fixed; left:${x}px; top:${y}px; width:6px; height:6px;
+    border-radius:50%; background:#ffb3ba; mix-blend-mode:screen;
+    animation:legacy-pastel 600ms ease-out forwards; pointer-events:none;
+  `;
+  container.appendChild(dot);
+  setTimeout(() => dot.remove(), 620);
+}
+
+// ==========================================================================
+// CARET MEASUREMENT — Zero DOM mutation (preserves undo stack & IME!)
+// ==========================================================================
+function getCaretPoint(el) {
+  const sel = window.getSelection();
+  if (sel && sel.rangeCount > 0) {
+    const range = sel.getRangeAt(0).cloneRange();
+    // Try client rects directly first
+    let rects = range.getClientRects();
+    if (rects.length > 0) {
+      const r = rects[rects.length - 1];
+      if (r.left || r.top) return { x: r.right, y: r.top + r.height * 0.5 };
+    }
+    // Expand 1 char backward to read exact visual rect WITHOUT mutating DOM!
+    if (range.startContainer.nodeType === Node.TEXT_NODE && range.startOffset > 0) {
+      range.setStart(range.startContainer, range.startOffset - 1);
+      rects = range.getClientRects();
+      if (rects.length > 0) {
+        const r = rects[rects.length - 1];
+        return { x: r.right, y: r.top + r.height * 0.5 };
+      }
+    }
+    const r = range.getBoundingClientRect();
+    if (r.left || r.top) return { x: r.left, y: r.top + (r.height || 24) * 0.5 };
+  }
+  const box = el.getBoundingClientRect();
+  return { x: box.left + 16, y: box.top + 20 };
+}
+
+// ==========================================================================
+// WIRE EVERYTHING TOGETHER
+// ==========================================================================
+const editor = document.getElementById('editor');
+const canvas = document.getElementById('fx-canvas');
+const legacyFx = document.getElementById('legacy-fx');
+const caretOrb = document.getElementById('caret-orb');
+const flowFill = document.getElementById('flow-fill');
+const tierBadge = document.getElementById('tier-badge');
+const wpmReadout = document.getElementById('wpm-readout');
+const wordCountEl = document.getElementById('word-count');
+
+const telemetry = new TypingTelemetry();
+const visuals = new VisualStage(canvas);
+const acoustics = new AcousticStage();
+
+let engineMode = 'lush'; // 'lush' | 'legacy'
+let tutorMode = false;
+let rafId = null;
+let lastFrameAt = 0;
+let focusFadeTimer = null;
+
+// AtmosphereBridge: updates CSS custom properties smoothly & sleeps when idle!
+function ensureLoop() {
+  if (rafId) return;
+  lastFrameAt = performance.now();
+  const loop = (now) => {
+    const dt = Math.min(0.05, (now - lastFrameAt) / 1000);
+    lastFrameAt = now;
+
+    const flow = telemetry.tick(dt);
+    const hasParticles = visuals.updateAndRender(dt);
+
+    // Push smooth atmosphere vars to CSS
+    const root = document.documentElement.style;
+    root.setProperty('--typing-flow', flow.toFixed(3));
+    root.setProperty('--typing-pulse', telemetry.pulse.toFixed(3));
+    root.setProperty('--typing-hue', `${(flow * 16).toFixed(1)}deg`);
+
+    flowFill.style.width = `${Math.round(flow * 100)}%`;
+    tierBadge.textContent = telemetry.getTier();
+    wpmReadout.textContent = `${telemetry.wpm} wpm`;
+
+    if (hasParticles || flow > 0.004 || telemetry.pulse > 0.004) {
+      rafId = requestAnimationFrame(loop);
+    } else {
+      rafId = null;
+      root.setProperty('--typing-flow', '0');
+      root.setProperty('--typing-pulse', '0');
+      flowFill.style.width = '0%';
+      tierBadge.textContent = 'still';
+      wpmReadout.textContent = '0 wpm';
+    }
+  };
+  rafId = requestAnimationFrame(loop);
+}
+
+function updateWordCount() {
+  const words = (editor.innerText || '').trim().split(/\s+/).filter(Boolean).length;
+  wordCountEl.textContent = `${words} ${words === 1 ? 'word' : 'words'}`;
+}
+
+function wakeFocusFade() {
+  document.body.classList.add('in-focus-typing');
+  clearTimeout(focusFadeTimer);
+  focusFadeTimer = setTimeout(() => {
+    document.body.classList.remove('in-focus-typing');
+  }, 1600);
+}
+
+window.addEventListener('pointermove', () => {
+  document.body.classList.remove('in-focus-typing');
+}, { passive: true });
+
+// ── Tutor Preview State ────────────────────────────────────────────────
+const TUTOR_LINES = [
+  'pastel punk tools with warmth, rhythm, and real magic!',
+  'the faster you type, the brighter the constellations bloom.',
+  'software is atmosphere, not authority — let the page breathe.'
+];
+let tutorLineIdx = 0;
+let tutorHits = 0;
+let tutorTotal = 0;
+let tutorCombo = 0;
+
+function renderTutor() {
+  const target = TUTOR_LINES[tutorLineIdx];
+  const typed = (editor.innerText || '').replace(/\n/g, '');
+  let html = '';
+  for (let i = 0; i < target.length; i++) {
+    const ch = target[i] === ' ' ? '&nbsp;' : target[i];
+    if (i < typed.length) {
+      html += typed[i] === target[i]
+        ? `<span class="t-hit">${ch}</span>`
+        : `<span class="t-miss">${ch}</span>`;
+    } else if (i === typed.length) {
+      html += `<span class="t-cur">${ch}</span>`;
+    } else {
+      html += `<span class="t-rem">${ch}</span>`;
+    }
+  }
+  document.getElementById('tutor-prompt').innerHTML = html;
+  const acc = tutorTotal ? Math.round((tutorHits / tutorTotal) * 100) : 100;
+  document.getElementById('tutor-score').textContent = `${acc}% accuracy · combo ${tutorCombo}`;
+}
+
+// Fire AFTER character lands (via requestAnimationFrame) so caret is exact!
+editor.addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const isPrintable = e.key.length === 1;
+  const isSpecial = e.key === 'Enter' || e.key === 'Backspace';
+  if (!isPrintable && !isSpecial) return;
+
+  const key = e.key;
+  const isDelete = key === 'Backspace';
+
+  requestAnimationFrame(() => {
+    const caret = getCaretPoint(editor);
+    updateWordCount();
+    wakeFocusFade();
+
+    // Update lazy glass aurora orb behind the caret
+    caretOrb.style.setProperty('--orb-x', `${Math.round(caret.x)}px`);
+    caretOrb.style.setProperty('--orb-y', `${Math.round(caret.y)}px`);
+
+    const ctx = telemetry.recordStroke({ key, char: isPrintable ? key : '', caret, isDelete });
+
+    if (engineMode === 'legacy') {
+      fireLegacyMechanical(caret, legacyFx);
+      acoustics.onStroke(ctx);
+    } else {
+      visuals.onStroke(ctx);
+      acoustics.onStroke(ctx);
+    }
+
+    if (tutorMode && isPrintable) {
+      const target = TUTOR_LINES[tutorLineIdx];
+      const typed = (editor.innerText || '').replace(/\n/g, '');
+      const idx = typed.length - 1;
+      if (idx >= 0 && idx < target.length) {
+        tutorTotal++;
+        if (typed[idx] === target[idx]) {
+          tutorHits++;
+          tutorCombo++;
+          if (tutorCombo % 6 === 0) visuals.emitJudgement('perfect', caret);
+        } else {
+          tutorCombo = 0;
+          visuals.emitJudgement('miss', caret);
+        }
+        if (typed.length >= target.length) {
+          visuals.onStroke({ ...ctx, kind: 'newline' });
+          acoustics.onStroke({ ...ctx, kind: 'newline' });
+          setTimeout(() => {
+            tutorLineIdx = (tutorLineIdx + 1) % TUTOR_LINES.length;
+            editor.innerText = '';
+            renderTutor();
+          }, 420);
+        }
+      }
+      renderTutor();
+    }
+
+    ensureLoop();
+  });
+});
+
+editor.addEventListener('paste', (e) => {
+  e.preventDefault();
+  const txt = e.clipboardData?.getData('text/plain') ?? '';
+  document.execCommand('insertText', false, txt);
+  requestAnimationFrame(() => {
+    const caret = getCaretPoint(editor);
+    updateWordCount();
+    const ctx = telemetry.recordStroke({ key: 'Enter', char: '', caret, isPaste: true });
+    visuals.onStroke({ ...ctx, kind: 'newline' });
+    acoustics.onStroke({ ...ctx, kind: 'newline' });
+    ensureLoop();
+  });
+});
+
+// ── Lab Toolbar Bindings ───────────────────────────────────────────────
+function bindGroup(attr, onPick) {
+  document.querySelectorAll(`[data-${attr}]`).forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll(`[data-${attr}]`).forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      onPick(btn.dataset[attr]);
+      editor.focus();
+    });
+  });
+}
+
+bindGroup('engine', (val) => {
+  engineMode = val;
+  if (val === 'legacy') visuals.clear();
+});
+bindGroup('audio', (val) => {
+  acoustics.mode = val;
+});
+bindGroup('surface', (val) => {
+  document.documentElement.dataset.surface = val;
+});
+bindGroup('sky', (val) => {
+  document.documentElement.dataset.sky = val;
+  acoustics.sky = val;
+});
+bindGroup('theme', (val) => {
+  document.documentElement.dataset.theme = val;
+  visuals.themeName = val;
+});
+
+document.getElementById('btn-clear').addEventListener('click', () => {
+  editor.innerText = '';
+  updateWordCount();
+  if (tutorMode) renderTutor();
+  editor.focus();
+});
+
+document.getElementById('btn-tutor').addEventListener('click', (e) => {
+  tutorMode = !tutorMode;
+  document.body.classList.toggle('tutor-mode', tutorMode);
+  e.currentTarget.style.background = tutorMode ? 'rgba(var(--ds-primary-rgb), 0.35)' : '';
+  if (tutorMode) {
+    editor.innerText = '';
+    tutorHits = 0; tutorTotal = 0; tutorCombo = 0;
+    renderTutor();
+  }
+  editor.focus();
+});
+
+// Auto-typing Demo Burst (accelerates from slow gentle strokes → full sparkstorm!)
+let demoTimer = null;
+document.getElementById('btn-demo').addEventListener('click', () => {
+  if (demoTimer) { clearTimeout(demoTimer); demoTimer = null; }
+  const sample = 'Morning coffee in Brunswick... slow at first, finding the rhythm, and then suddenly the whole page wakes up in soft prism sparkles and warm felt chords! Ready for anything?\n';
+  editor.focus();
+  let i = 0;
+  function step() {
+    if (i >= sample.length) { demoTimer = null; return; }
+    const ch = sample[i++];
+    const isEnter = ch === '\n';
+    document.execCommand('insertText', false, ch);
+    const caret = getCaretPoint(editor);
+    updateWordCount();
+    caretOrb.style.setProperty('--orb-x', `${Math.round(caret.x)}px`);
+    caretOrb.style.setProperty('--orb-y', `${Math.round(caret.y)}px`);
+    const ctx = telemetry.recordStroke({ key: isEnter ? 'Enter' : ch, char: isEnter ? '' : ch, caret });
+    if (engineMode === 'legacy') fireLegacyMechanical(caret, legacyFx);
+    else visuals.onStroke(ctx);
+    acoustics.onStroke(ctx);
+    ensureLoop();
+
+    // Ramp speed up gradually to demonstrate gentle → warming → flowing → sparkstorm
+    const progress = i / sample.length;
+    const delay = progress < 0.25 ? rand(170, 260) : progress < 0.55 ? rand(85, 130) : rand(42, 72);
+    demoTimer = setTimeout(step, isEnter ? 380 : delay);
+  }
+  step();
+});
+
+// Focus editor on load
+setTimeout(() => editor.focus(), 80);
+</script>
+</body>
+</html>

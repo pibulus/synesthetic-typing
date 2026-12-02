@@ -1,22 +1,23 @@
 {
   "name": "synesthetic-typing",
-  "version": "2.0.0",
-  "description": "Modular, framework-agnostic typing-effects library — particle trails, sparkles & ripples on any text input. Like Tetris Effect, but for typing.",
+  "version": "3.0.0",
+  "description": "Zero-dependency synesthetic typing engine — Canvas 2D physics sparkles, Session Fate musical synthesis, and flow-reactive atmosphere for writing apps & typing tutors.",
   "type": "module",
-  "main": "src/JuicyTyping.js",
-  "module": "src/JuicyTyping.js",
+  "main": "src/v3/index.js",
+  "module": "src/v3/index.js",
   "exports": {
-    ".": "./src/JuicyTyping.js",
+    ".": "./src/v3/index.js",
+    "./v3": "./src/v3/index.js",
+    "./v2": "./src/JuicyTyping.js",
     "./themes": "./src/themes.js",
     "./modules/trail": "./src/modules/TrailModule.js",
     "./modules/sparkle": "./src/modules/SparkleModule.js",
     "./modules/ripple": "./src/modules/RippleModule.js"
   },
   "scripts": {
-    "demo": "python3 -m http.server 8021 || python -m http.server 8021",
-    "dev": "python3 -m http.server 8021 || python -m http.server 8021",
-    "test": "echo \"Tests coming soon!\"",
-    "build": "echo \"Build script for minification coming soon!\""
+    "demo": "python3 -m http.server 8021",
+    "dev": "python3 -m http.server 8021",
+    "test": "node --test tests/*.test.mjs"
   },
   "keywords": [
     "typing",
@@ -54,6 +55,7 @@
   "files": [
     "src",
     "demo",
+    "tests",
     "README.md",
     "LICENSE"
   ],

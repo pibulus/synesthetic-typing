@@ -1,6 +1,15 @@
 # 🌈 SynestheticTyping - Development Roadmap
 
-**Vision:** The ultimate typing experience combining visual VHS rainbow effects with realistic mechanical keyboard audio
+**Vision:** The ultimate typing experience combining Canvas 2D physics sparkles, musical Session Fate synthesis, and realistic mechanical keyboard audio — powering writing spaces (`daysay.app`) and future typing tutors.
+
+---
+
+## ✨ **2026-12-03 — v3.0.0 Shipped (Phases 1 & 2 Complete!)**
+Promoted straight out of DaySay's Focus Mode overhaul (`daysay.app`):
+- ✅ **Phase 1 DONE (`src/v3/VisualStage.js`)**: Replaced DOM particle churn with a single HiDPI `<canvas>` object-pooled physics engine with 0% idle CPU auto-sleep, paper-first Flexoki prism progression, 4-point astroids, petals, crescents, silk caret ribbons, and zero-DOM-mutation caret tracking.
+- ✅ **Phase 2 DONE (`src/v3/AcousticStage.js` + `src/v3/sessionFate.js`)**: Unified humanized mechanical sample playback (optional `juicy-sounds` packs + zero-asset Topre fallback) with Weightless-inspired musical synthesis, speed-reactive analog lowpass filter tracking, QWERTY stereo pan, and crypto-seeded **Session Fate** rolling (7 roots × 5 consonant scales × 4 acoustic timbres × 4 particle drifts).
+- ✅ **Tutor Ready (`TypingTelemetry.emitJudgement`)**: First-class `hit` / `perfect` / `miss` hook ready for Phase 3 Typing Tutor.
+- ✅ **Live Lab & Tests**: Added `demo/v3-lab.html` (with live Tutor Hit-Confirm preview) and `npm test` (`tests/v3.test.mjs`).
 
 ---
 

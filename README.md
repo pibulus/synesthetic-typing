@@ -1,16 +1,51 @@
-# JuicyTyping 🌈✨
+# Synesthetic Typing (`v3.0.0`) 🌈🎹✨
 
-**Transform typing into a synesthetic experience with colorful trails, sparkles, and magical effects**
+**Transform typing into a living, musical, tactile instrument — Canvas 2D physics sparkles, Session Fate Web Audio synthesis, and flow-reactive atmosphere.**
 
-*A modular, framework-agnostic typing effects library that brings personality and joy to any text input*
+*Zero dependencies · Framework-agnostic · Battle-tested live in [DaySay](https://daysay.app) · Built to power writing rooms and future typing tutors.*
 
-![Version](https://img.shields.io/badge/version-2.0.0-ff0080)
+![Version](https://img.shields.io/badge/version-3.0.0-ff0080)
 ![License](https://img.shields.io/badge/license-MIT-00ffff)
-![Size](https://img.shields.io/badge/size-<15kb-00ff80)
+![Deps](https://img.shields.io/badge/deps-zero-00ff80)
 
-### 🎪 [**► Try it live — the playground ◄**](https://pibulus.github.io/synesthetic-typing/demo/)
+### 🎪 [**► Try v3 Focus & Tutor Lab ◄**](https://pibulus.github.io/synesthetic-typing/demo/v3-lab.html) · [Classic v2 Playground](https://pibulus.github.io/synesthetic-typing/demo/)
 
-*No install, no clone. Just type and watch the rainbows.*
+---
+
+## ✨ What's New in v3 (`src/v3/`)
+
+Built cleanly in 4 decoupled zero-dependency layers:
+
+1. **`TypingTelemetry.js`** — Continuous `0..1` flow physics with ember cooldown, WPM, QWERTY spatial stereo pan, semantic key classification (`letter`, `vowel`, `word`, `punctuation`, `newline`, `delete`, `paste`), and a `emitJudgement('hit' | 'perfect' | 'miss')` hook for typing tutors.
+2. **`VisualStage.js`** — Single HiDPI `<canvas>` with object pooling, **0% idle CPU auto-sleep**, paper-first Flexoki Kodachrome prism progression, hand-drawn 4-point astroid sparkles, petals, crescents, silk caret ribbons, and poetic punctuation/word bursts.
+3. **`AcousticStage.js`** — Humanized tactile keystrokes (pairs with [juicy-sounds](../juicy-sounds) Cherry MX/Topre packs + instant zero-asset Topre synth fallback) layered with a [weightless](../weightless)-inspired musical synth with **speed-reactive analog lowpass filter tracking** and stereo shimmer delay.
+4. **`sessionFate.js`** — Crypto-seeded **Session Fate** roller: every writing session rolls a guaranteed-sweet key (`C..Bb`) × consonant scale (`major penta` · `lydian` · `maj9` · `dorian` · `hirajoshi`) × acoustic timbre (`felt` · `kalimba` · `rhodes` · `marimba`) × particle drift (`buoyant` · `breeze` · `firefly` · `fountain`) × rare charm glyphs.
+5. **`SynestheticTyping.js`** — Drop-in facade wiring Telemetry + VisualStage + AcousticStage + CSS atmosphere bridge (`--typing-flow`, `--typing-pulse`, `--caret-x/y`) with zero-DOM-mutation caret measurement and mobile `beforeinput` support.
+
+```javascript
+import { SynestheticTyping } from './src/v3/index.js';
+
+const engine = new SynestheticTyping({
+  editorEl: document.querySelector('#editor'),
+  canvas: document.querySelector('#fx-canvas'),
+  atmosphereTarget: document.documentElement,
+  soundMode: 'musical', // 'musical' | 'dream' | 'thock'
+  themeName: 'peach'
+});
+
+editor.addEventListener('keydown', (e) => engine.handleKeydown(e));
+editor.addEventListener('beforeinput', (e) => engine.handleBeforeInput(e));
+
+// Re-roll a fresh key, instrument & particle breeze anytime:
+const nextFate = engine.rerollFate({ previewSound: true });
+```
+
+### Sibling Family
+- **Visuals + Flow + Musical Engine**: `synesthetic-typing` (`src/v3/` — live in `daysay.app`)
+- **Mechanical Sample Packs**: [`juicy-sounds`](../juicy-sounds) (Cherry MX Black, Blue, Topre)
+- **Procedural UI Audio**: [`weightless`](../weightless) (shared audio philosophy)
+
+> Legacy v2 DOM modules (`src/JuicyTyping.js`, `src/modules/`, `demo/index.html`) remain intact for backwards compatibility.
 
 ![JuicyTyping interactive typing effects playground](screenshots/hero.png)
 
