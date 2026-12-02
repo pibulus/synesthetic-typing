@@ -30,3 +30,8 @@ npm-debug.log*
 # Verification artifacts (browser-driving sessions)
 .playwright-mcp/
 *-storm.png
+# Local agent & ops notes (untracked on GitHub)
+.claude
+GLOSSARY.md
+TEXTREME_RAID.md
+.launch-hints.yaml
